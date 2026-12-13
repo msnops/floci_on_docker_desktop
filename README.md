@@ -7,6 +7,7 @@ Guide to install Floci on Docker desktop with WSL
 . GIT CLI
 . AWS CLI
 . Azure CLI
+. Floci CLI
 ## Step1:
 Install WSL 
 open `cmd` as administrator
@@ -23,6 +24,9 @@ https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
 Install Azure CLI
 https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-windows?view=azure-cli-latest&pivots=winget#winget-windows-package-manager
 winget install --exact --id Microsoft.AzureCLI
+
+Install Floci CLI
+irm https://floci.io/install.ps1 | iex
 
 reboot the PC
 ## Step 2
