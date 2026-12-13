@@ -1,7 +1,7 @@
 # Floci on Docker Desktop (AWS & Azure)
 
-A step-by-step guide to installing and running **Floci AWS and Floci
-Azure locally on Windows using Docker Desktop with the WSL 2 backend**.
+A step-by-step guide to installing and running 
+**Floci AWS and Floci Azure locally on Windows using Docker Desktop with the WSL 2 backend**.
 
 This setup allows you to practise AWS and Azure CLI commands, test cloud
 automation scripts, and experiment with Terraform without deploying
@@ -346,11 +346,11 @@ Open the following URLs in Chrome:
 
 **AWS Dashboard**
 
-http://localhost:4566/\_floci/ui
+http://localhost:4566/_floci/ui
 
 **Azure Dashboard**
 
-https://localhost:4577/\_floci/ui
+https://localhost:4577/_floci/ui
 
 Note: The Azure UI port is configured as `4502` internally in this
 example. The public API/UI endpoint is exposed through port `4577`. If
