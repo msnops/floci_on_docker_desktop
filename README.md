@@ -39,26 +39,11 @@ Open **Command Prompt (CMD) as Administrator** and run:
 wsl --install
 ```
 
-Restart your PC if requested.
-
-Verify WSL installation:
-
-```powershell
-wsl --version
-wsl --status
-```
-
 ## 1.2 Install Git CLI
 
 Download and install Git for Windows:
 
 https://git-scm.com/install/windows
-
-Verify:
-
-```powershell
-git --version
-```
 
 ## 1.3 Install AWS CLI
 
@@ -71,13 +56,6 @@ Alternatively, install using Windows Package Manager:
 ```powershell
 winget install --exact --id Amazon.AWSCLI
 ```
-
-Verify:
-
-```powershell
-aws --version
-```
-
 ## 1.4 Install Azure CLI
 
 Official installation guide:
@@ -90,24 +68,12 @@ Install using Windows Package Manager:
 winget install --exact --id Microsoft.AzureCLI
 ```
 
-Verify:
-
-```powershell
-az version
-```
-
 ## 1.5 Install Floci CLI
 
 Open PowerShell and run:
 
 ```powershell
 irm https://floci.io/install.ps1 | iex
-```
-
-Verify:
-
-```powershell
-floci version
 ```
 
 Official repository:
@@ -117,12 +83,39 @@ https://github.com/floci-io/floci-cli
 ## 1.6 Install Terraform CLI
 ```powershell
 winget install --exact --id Hashicorp.Terraform
-terraform --version
 ```
 
 **Restart your PC** after completing the prerequisite installations if required.
 
+## 1.7 Verify all CLI's
+
+Verify WSL installation:
+```powershell
+wsl --version
+wsl --status
+```
+Verify GIT installation:
+```powershell
+git --version
+```
+Verify AWS installation:
+```powershell
+aws --version
+```
+Verify AZ installation:
+```powershell
+az version
+```
+Verify Floci installation:
+```powershell
+floci version
+```
+Verify Terraform installation:
+```powershell
+terraform --version
+```
 ---
+
 
 # Step 2: Install Docker Desktop
 
