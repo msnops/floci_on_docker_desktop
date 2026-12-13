@@ -84,6 +84,33 @@ https://github.com/floci-io/floci-cli
 ```powershell
 winget install --exact --id Hashicorp.Terraform
 ```
+```powershell
+Get-ChildItem `
+  "C:\Program Files",
+  "C:\Program Files (x86)",
+  "$env:LOCALAPPDATA\Microsoft\WinGet\Packages",
+  "$env:ProgramFiles\WinGet\Links" `
+  -Filter terraform.exe `
+  -Recurse `
+  -ErrorAction SilentlyContinue |
+  Select-Object -ExpandProperty FullName
+```
+Copy the PATH from above command and replace `PASTE_FOLDER_PATH_HERE`
+```powershell
+$terraformFolder = "PASTE_FOLDER_PATH_HERE"
+```
+```powershell
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+
+[Environment]::SetEnvironmentVariable(
+    "Path",
+    "$userPath;$terraformFolder",
+    "User"
+)
+
+$env:Path += ";$terraformFolder"
+```
+
 
 **Restart your PC** after completing the prerequisite installations if required.
 
