@@ -175,25 +175,9 @@ You should see Docker Engine information without any connection errors.
 
 ---
 
-# Step 4: Verify Git Installation
+# Step 4: Deploy Floci AWS and Azure Using Docker Compose
 
-In the Docker Desktop terminal or Windows PowerShell, run:
-
-```powershell
-git --version
-```
-
-If Git is not recognised, install it using:
-
-https://git-scm.com/install/windows
-
-Close and reopen the terminal after installation.
-
----
-
-# Step 5: Deploy Floci AWS and Azure Using Docker Compose
-
-## 5.1 Create the Floci Directory
+## 4.1 Create the Floci Directory
 
 Choose a drive where you want to store your Floci configuration and persistent data.
 
@@ -225,7 +209,7 @@ E:\Floci
 └── azure-data/
 ```
 
-## 5.2 Create Docker Compose Configuration
+## 4.2 Create Docker Compose Configuration
 
 Create a file named `compose.yaml`:
 
@@ -263,7 +247,7 @@ services:
 
 Save the file.
 
-## 5.3 Pull the Latest Docker Images
+## 4.3 Pull the Latest Docker Images
 
 Run:
 
@@ -273,7 +257,7 @@ docker compose pull
 
 This downloads the Floci AWS and Azure images.
 
-## 5.4 Start AWS and Azure Containers
+## 4.4 Start AWS and Azure Containers
 
 Run:
 
@@ -281,7 +265,7 @@ Run:
 docker compose up -d
 ```
 
-## 5.5 Verify Container Status
+## 4.5 Verify Container Status
 
 Run:
 
@@ -303,7 +287,7 @@ Check container logs:
 docker compose logs -f
 ```
 
-## 5.6 Access Floci Dashboards
+## 4.6 Access Floci Dashboards
 
 Open the following URLs in Chrome:
 
@@ -319,7 +303,7 @@ Note: The Azure UI port is configured as `4502` internally in this example. The 
 
 ---
 
-# Step 6: Connect to AWS Using PowerShell
+# Step 5: Connect to AWS Using PowerShell
 
 Floci AWS exposes a local AWS-compatible endpoint.
 
@@ -329,7 +313,7 @@ Endpoint:
 http://localhost:4566
 ```
 
-## 6.1 Configure AWS Environment Variables
+## 5.1 Configure AWS Environment Variables
 
 Open PowerShell and execute:
 
@@ -342,7 +326,7 @@ $env:AWS_DEFAULT_REGION = "us-east-1"
 
 These credentials are for local emulator testing only.
 
-## 6.2 Verify AWS Connectivity
+## 5.2 Verify AWS Connectivity
 
 Run:
 
@@ -357,19 +341,19 @@ aws sts get-caller-identity `
     --endpoint-url http://localhost:4566
 ```
 
-## 6.3 Create an S3 Bucket
+## 5.3 Create an S3 Bucket
 
 ```powershell
 aws s3 mb s3://my-floci-test
 ```
 
-## 6.4 List S3 Buckets
+## 5.4 List S3 Buckets
 
 ```powershell
 aws s3 ls
 ```
 
-## 6.5 Upload a File to S3
+## 5.5 Upload a File to S3
 
 Create a test file:
 
@@ -389,13 +373,13 @@ Verify:
 aws s3 ls s3://my-floci-test/
 ```
 
-## 6.6 Test DynamoDB
+## 5.6 Test DynamoDB
 
 ```powershell
 aws dynamodb list-tables
 ```
 
-## 6.7 Test SQS
+## 5.7 Test SQS
 
 Create an SQS queue:
 
@@ -411,7 +395,7 @@ aws sqs list-queues
 
 ---
 
-# Step 7: Connect to Azure Using PowerShell
+# Step 6: Connect to Azure Using PowerShell
 
 Floci Azure exposes an Azure-compatible local endpoint.
 
@@ -421,7 +405,7 @@ Endpoint:
 http://localhost:4577
 ```
 
-## 7.1 Configure Azure Storage Connection String
+## 6.1 Configure Azure Storage Connection String
 
 Run:
 
@@ -429,7 +413,7 @@ Run:
 $env:AZURE_STORAGE_CONNECTION_STRING = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://localhost:4577/devstoreaccount1;"
 ```
 
-## 7.2 Create an Azure Blob Storage Container
+## 6.2 Create an Azure Blob Storage Container
 
 ```powershell
 az storage container create `
@@ -437,7 +421,7 @@ az storage container create `
     --connection-string $env:AZURE_STORAGE_CONNECTION_STRING
 ```
 
-## 7.3 List Blob Storage Containers
+## 6.3 List Blob Storage Containers
 
 ```powershell
 az storage container list `
@@ -445,7 +429,7 @@ az storage container list `
     --output table
 ```
 
-## 7.4 Create a Test File
+## 6.4 Create a Test File
 
 ```powershell
 New-Item -ItemType Directory -Force C:\FlociLab
@@ -454,7 +438,7 @@ New-Item -ItemType Directory -Force C:\FlociLab
     Set-Content C:\FlociLab\hello.txt
 ```
 
-## 7.5 Upload a File to Blob Storage
+## 6.5 Upload a File to Blob Storage
 
 ```powershell
 az storage blob upload `
@@ -465,7 +449,7 @@ az storage blob upload `
     --overwrite true
 ```
 
-## 7.6 List Uploaded Blobs
+## 6.6 List Uploaded Blobs
 
 ```powershell
 az storage blob list `
@@ -474,7 +458,7 @@ az storage blob list `
     --output table
 ```
 
-## 7.7 Download a Blob
+## 6.7 Download a Blob
 
 ```powershell
 az storage blob download `
@@ -493,7 +477,7 @@ Get-Content C:\FlociLab\downloaded-hello.txt
 
 ---
 
-# Step 8: Manage Floci Containers
+# Step 7: Manage Floci Containers
 
 Navigate to the Floci directory:
 
@@ -549,7 +533,7 @@ To remove the persistent data as well, manually delete those directories only af
 
 ---
 
-# Step 9: Troubleshooting
+# Step 8: Troubleshooting
 
 ## Issue 1: Port 4566 is already in use
 
@@ -627,7 +611,7 @@ $env:AZURE_STORAGE_CONNECTION_STRING
 
 ---
 
-# Step 10: Next Steps – Cloud Automation Labs
+# Step 9: Next Steps – Cloud Automation Labs
 
 After completing the basic setup, you can use Floci to practise the following:
 
