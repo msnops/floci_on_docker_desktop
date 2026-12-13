@@ -1,33 +1,40 @@
-
 # Floci on Docker Desktop (AWS & Azure)
 
-A step-by-step guide to installing and running **Floci AWS and Floci Azure locally on Windows using Docker Desktop with the WSL 2 backend**.
+A step-by-step guide to installing and running **Floci AWS and Floci
+Azure locally on Windows using Docker Desktop with the WSL 2 backend**.
 
-This setup allows you to practise AWS and Azure CLI commands, test cloud automation scripts, and experiment with Terraform without deploying resources to actual cloud subscriptions.
+This setup allows you to practise AWS and Azure CLI commands, test cloud
+automation scripts, and experiment with Terraform without deploying
+resources to actual cloud subscriptions.
 
 ## Architecture
 
 Both emulators run as Docker containers on your Windows machine.
 
-| Service | Container | Endpoint | Dashboard |
-|---|---|---|---|
-| Floci AWS | `floci-aws` | `http://localhost:4566` | [AWS Dashboard](http://localhost:4566/_floci/ui) |
-| Floci Azure | `floci-azure` | `http://localhost:4577` | [Azure Dashboard](http://localhost:4577/_floci/ui) |
+  -------------------------------------------------------------------------------------------------------------
+  Service           Container         Endpoint                   Dashboard
+  ----------------- ----------------- -------------------------- ----------------------------------------------
+  Floci AWS         `floci-aws`       `http://localhost:4566`    [AWS
+                                                                 Dashboard](http://localhost:4566/_floci/ui)
+
+  Floci Azure       `floci-azure`     `https://localhost:4577`   [Azure
+                                      (TLS enabled)              Dashboard](https://localhost:4577/_floci/ui)
+  -------------------------------------------------------------------------------------------------------------
 
 ## Prerequisites
 
 Install the following software before proceeding:
 
-- Windows 10/11
-- Windows Subsystem for Linux (WSL 2)
-- Docker Desktop
-- Git CLI
-- AWS CLI v2
-- Azure CLI
-- Floci CLI
-- Terraform CLI
+-   Windows 10/11
+-   Windows Subsystem for Linux (WSL 2)
+-   Docker Desktop
+-   Git CLI
+-   AWS CLI v2
+-   Azure CLI
+-   Floci CLI
+-   Terraform CLI
 
----
+------------------------------------------------------------------------
 
 # Step 1: Install the Prerequisites
 
@@ -35,7 +42,7 @@ Install the following software before proceeding:
 
 Open **Command Prompt (CMD) as Administrator** and run:
 
-```powershell
+``` powershell
 wsl --install
 ```
 
@@ -53,9 +60,10 @@ https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
 
 Alternatively, install using Windows Package Manager:
 
-```powershell
+``` powershell
 winget install --exact --id Amazon.AWSCLI
 ```
+
 ## 1.4 Install Azure CLI
 
 Official installation guide:
@@ -64,7 +72,7 @@ https://learn.microsoft.com/en-us/cli/azure/install-azure-cli-windows
 
 Install using Windows Package Manager:
 
-```powershell
+``` powershell
 winget install --exact --id Microsoft.AzureCLI
 ```
 
@@ -72,7 +80,7 @@ winget install --exact --id Microsoft.AzureCLI
 
 Open PowerShell and run:
 
-```powershell
+``` powershell
 irm https://floci.io/install.ps1 | iex
 ```
 
@@ -81,10 +89,12 @@ Official repository:
 https://github.com/floci-io/floci-cli
 
 ## 1.6 Install Terraform CLI
-```powershell
+
+``` powershell
 winget install --exact --id Hashicorp.Terraform
 ```
-```powershell
+
+``` powershell
 Get-ChildItem `
   "C:\Program Files",
   "C:\Program Files (x86)",
@@ -95,11 +105,14 @@ Get-ChildItem `
   -ErrorAction SilentlyContinue |
   Select-Object -ExpandProperty FullName
 ```
+
 Copy the PATH from above command and replace `PASTE_FOLDER_PATH_HERE`
-```powershell
+
+``` powershell
 $terraformFolder = "PASTE_FOLDER_PATH_HERE"
 ```
-```powershell
+
+``` powershell
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 
 [Environment]::SetEnvironmentVariable(
@@ -111,38 +124,49 @@ $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 $env:Path += ";$terraformFolder"
 ```
 
-
-**Restart your PC** after completing the prerequisite installations if required.
+**Restart your PC** after completing the prerequisite installations if
+required.
 
 ## 1.7 Verify all CLI's
 
 Verify WSL installation:
-```powershell
+
+``` powershell
 wsl --version
 wsl --status
 ```
+
 Verify GIT installation:
-```powershell
+
+``` powershell
 git --version
 ```
+
 Verify AWS installation:
-```powershell
+
+``` powershell
 aws --version
 ```
+
 Verify AZ installation:
-```powershell
+
+``` powershell
 az version
 ```
+
 Verify Floci installation:
-```powershell
+
+``` powershell
 floci version
 ```
+
 Verify Terraform installation:
-```powershell
+
+``` powershell
 terraform --version
 ```
----
 
+------------------------------------------------------------------------
 
 # Step 2: Install Docker Desktop
 
@@ -150,12 +174,12 @@ Download Docker Desktop:
 
 https://www.docker.com/products/docker-desktop/
 
-1. Download Docker Desktop for Windows.
-2. Run the downloaded `.exe` installer.
-3. Select the **WSL 2 backend** option.
-4. Complete the installation.
-5. Start Docker Desktop.
-6. Sign in or create a Docker account if prompted.
+1.  Download Docker Desktop for Windows.
+2.  Run the downloaded `.exe` installer.
+3.  Select the **WSL 2 backend** option.
+4.  Complete the installation.
+5.  Start Docker Desktop.
+6.  Sign in or create a Docker account if prompted.
 
 ### Verify WSL 2 Integration
 
@@ -175,7 +199,7 @@ If you use a Linux distribution, navigate to:
 
 Enable integration for your preferred distribution.
 
----
+------------------------------------------------------------------------
 
 # Step 3: Verify Docker Installation
 
@@ -187,46 +211,47 @@ At the bottom-right corner, click:
 
 Open the terminal and execute:
 
-```powershell
+``` powershell
 docker --version
 docker compose version
 ```
 
 Verify that Docker is running:
 
-```powershell
+``` powershell
 docker info
 ```
 
 You should see Docker Engine information without any connection errors.
 
----
+------------------------------------------------------------------------
 
 # Step 4: Deploy Floci AWS and Azure Using Docker Compose
 
 ## 4.1 Create the Floci Directory
 
-Choose a drive where you want to store your Floci configuration and persistent data.
+Choose a drive where you want to store your Floci configuration and
+persistent data.
 
 Example: `E:\Floci`
 
 Open PowerShell:
 
-```powershell
+``` powershell
 mkdir E:\Floci
 cd E:\Floci
 ```
 
 Create separate directories for AWS and Azure data:
 
-```powershell
+``` powershell
 mkdir aws-data
 mkdir azure-data
 ```
 
 Directory structure:
 
-```text
+``` text
 E:\Floci
 │
 ├── compose.yaml
@@ -240,13 +265,13 @@ E:\Floci
 
 Create a file named `compose.yaml`:
 
-```powershell
+``` powershell
 notepad compose.yaml
 ```
 
 Copy the following configuration:
 
-```yaml
+``` yaml
 services:
 
   floci-aws:
@@ -264,6 +289,7 @@ services:
     container_name: floci-azure
     environment:
       - FLOCI_AZ_UI_PORT=4502
+      - FLOCI_AZ_TLS_ENABLED=true
     ports:
       - "4577:4577"
     volumes:
@@ -278,7 +304,7 @@ Save the file.
 
 Run:
 
-```powershell
+``` powershell
 docker compose pull
 ```
 
@@ -288,7 +314,7 @@ This downloads the Floci AWS and Azure images.
 
 Run:
 
-```powershell
+``` powershell
 docker compose up -d
 ```
 
@@ -296,13 +322,13 @@ docker compose up -d
 
 Run:
 
-```powershell
+``` powershell
 docker ps
 ```
 
 Expected containers:
 
-```text
+``` text
 CONTAINER ID   IMAGE                  STATUS
 xxxxxxxx       floci/floci:latest     Up (healthy)
 xxxxxxxx       floci/floci-az:latest  Up (healthy)
@@ -310,7 +336,7 @@ xxxxxxxx       floci/floci-az:latest  Up (healthy)
 
 Check container logs:
 
-```powershell
+``` powershell
 docker compose logs -f
 ```
 
@@ -320,15 +346,18 @@ Open the following URLs in Chrome:
 
 **AWS Dashboard**
 
-http://localhost:4566/_floci/ui
+http://localhost:4566/\_floci/ui
 
 **Azure Dashboard**
 
-http://localhost:4577/_floci/ui
+https://localhost:4577/\_floci/ui
 
-Note: The Azure UI port is configured as `4502` internally in this example. The public API/UI endpoint is exposed through port `4577`. If your Floci version exposes the dashboard on a separate port, configure and publish that port according to its current documentation.
+Note: The Azure UI port is configured as `4502` internally in this
+example. The public API/UI endpoint is exposed through port `4577`. If
+your Floci version exposes the dashboard on a separate port, configure
+and publish that port according to its current documentation.
 
----
+------------------------------------------------------------------------
 
 # Step 5: Connect to AWS Using PowerShell
 
@@ -336,7 +365,7 @@ Floci AWS exposes a local AWS-compatible endpoint.
 
 Endpoint:
 
-```text
+``` text
 http://localhost:4566
 ```
 
@@ -344,7 +373,7 @@ http://localhost:4566
 
 Open PowerShell and execute:
 
-```powershell
+``` powershell
 $env:AWS_ENDPOINT_URL = "http://localhost:4566"
 $env:AWS_ACCESS_KEY_ID = "test"
 $env:AWS_SECRET_ACCESS_KEY = "test"
@@ -357,26 +386,26 @@ These credentials are for local emulator testing only.
 
 Run:
 
-```powershell
+``` powershell
 aws sts get-caller-identity
 ```
 
 If required, explicitly specify the endpoint:
 
-```powershell
+``` powershell
 aws sts get-caller-identity `
     --endpoint-url http://localhost:4566
 ```
 
 ## 5.3 Create an S3 Bucket
 
-```powershell
+``` powershell
 aws s3 mb s3://my-floci-test
 ```
 
 ## 5.4 List S3 Buckets
 
-```powershell
+``` powershell
 aws s3 ls
 ```
 
@@ -384,25 +413,25 @@ aws s3 ls
 
 Create a test file:
 
-```powershell
+``` powershell
 "Hello from Floci AWS" | Out-File hello.txt
 ```
 
 Upload:
 
-```powershell
+``` powershell
 aws s3 cp hello.txt s3://my-floci-test/
 ```
 
 Verify:
 
-```powershell
+``` powershell
 aws s3 ls s3://my-floci-test/
 ```
 
 ## 5.6 Test DynamoDB
 
-```powershell
+``` powershell
 aws dynamodb list-tables
 ```
 
@@ -410,64 +439,129 @@ aws dynamodb list-tables
 
 Create an SQS queue:
 
-```powershell
+``` powershell
 aws sqs create-queue --queue-name my-test-queue
 ```
 
 List queues:
 
-```powershell
+``` powershell
 aws sqs list-queues
 ```
 
----
+------------------------------------------------------------------------
 
 # Step 6: Connect to Azure Using PowerShell
 
 Floci Azure exposes an Azure-compatible local endpoint.
 
-Endpoint:
+Endpoint (TLS enabled):
 
-```text
-http://localhost:4577
+``` text
+https://localhost:4577
 ```
 
-## 6.1 Configure Azure Storage Connection String
+## 6.1 Enable HTTPS and trust the Floci AZ certificate
+
+The Floci AZ container must be started with TLS enabled. The Compose
+service should contain:
+
+``` yaml
+  floci-azure:
+    image: floci/floci-az:latest
+    container_name: floci-azure
+    environment:
+      - FLOCI_AZ_UI_PORT=4502
+      - FLOCI_AZ_TLS_ENABLED=true
+    ports:
+      - "4577:4577"
+    volumes:
+      - ./azure-data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+```
+
+Apply the Compose change:
+
+``` powershell
+cd E:\Floci
+docker compose up -d --force-recreate floci-azure
+```
+
+Download the local Floci AZ certificate:
+
+``` powershell
+cd E:\terraform
+
+Invoke-WebRequest `
+  -Uri "http://localhost:4577/_floci/tls-cert" `
+  -OutFile ".\floci-az.crt"
+```
+
+Import the certificate into the current Windows user's Trusted Root
+Certification Authorities store:
+
+``` powershell
+Import-Certificate `
+  -FilePath "E:\terraform\floci-az.crt" `
+  -CertStoreLocation "Cert:\CurrentUser\Root"
+```
+
+For Terraform and command-line tools that use OpenSSL certificate
+settings, set:
+
+``` powershell
+$env:SSL_CERT_FILE = "E:\terraform\floci-az.crt"
+```
+
+Verify the HTTPS endpoint:
+
+``` powershell
+Invoke-RestMethod `
+  "https://localhost:4577/metadata/endpoints?api-version=2022-09-01"
+```
+
+The certificate endpoint itself is downloaded over HTTP because it is
+used to obtain the local CA certificate before HTTPS trust has been
+configured. The Azure service endpoint should then be accessed over
+HTTPS.
+
+## 6.2 Configure Azure Storage Connection String
 
 Run:
 
-```powershell
-$env:AZURE_STORAGE_CONNECTION_STRING = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://localhost:4577/devstoreaccount1;"
+``` powershell
+$env:AZURE_STORAGE_CONNECTION_STRING = "DefaultEndpointsProtocol=https;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=https://localhost:4577/devstoreaccount1;"
 ```
 
-## 6.2 Create an Azure Blob Storage Container
+## 6.3 Create an Azure Blob Storage Container
 
-```powershell
+``` powershell
 az storage container create `
     --name myapp-data `
     --connection-string $env:AZURE_STORAGE_CONNECTION_STRING
 ```
 
-## 6.3 List Blob Storage Containers
+## 6.4 List Blob Storage Containers
 
-```powershell
+``` powershell
 az storage container list `
     --connection-string $env:AZURE_STORAGE_CONNECTION_STRING `
     --output table
 ```
 
-## 6.4 Create a Test File
+## 6.5 Create a Test File
 
-```powershell
+``` powershell
 New-Item -ItemType Directory -Force C:\FlociLab
 
 "Hello from Floci Azure" |
     Set-Content C:\FlociLab\hello.txt
 ```
 
-## 6.5 Upload a File to Blob Storage
+## 6.6 Upload a File to Blob Storage
 
-```powershell
+``` powershell
 az storage blob upload `
     --container-name myapp-data `
     --name hello.txt `
@@ -476,18 +570,18 @@ az storage blob upload `
     --overwrite true
 ```
 
-## 6.6 List Uploaded Blobs
+## 6.7 List Uploaded Blobs
 
-```powershell
+``` powershell
 az storage blob list `
     --container-name myapp-data `
     --connection-string $env:AZURE_STORAGE_CONNECTION_STRING `
     --output table
 ```
 
-## 6.7 Download a Blob
+## 6.8 Download a Blob
 
-```powershell
+``` powershell
 az storage blob download `
     --container-name myapp-data `
     --name hello.txt `
@@ -498,67 +592,124 @@ az storage blob download `
 
 Verify:
 
-```powershell
+``` powershell
 Get-Content C:\FlociLab\downloaded-hello.txt
 ```
 
----
+## 6.9 Configure Terraform for Floci AZ
+
+Use the Floci AZ local development identity and the AzureRM provider's
+Floci-compatible endpoint configuration. Do not put `https://` or a path
+in `metadata_host`; use only the hostname and port.
+
+Example provider configuration:
+
+``` hcl
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.0"
+    }
+  }
+}
+
+provider "azurerm" {
+  features {}
+
+  use_cli = false
+
+  environment   = "stack"
+  metadata_host = "localhost:4577"
+
+  subscription_id = "00000000-0000-0000-0000-000000000001"
+  tenant_id       = "00000000-0000-0000-0000-000000000002"
+
+  client_id     = "11111111-1111-1111-1111-111111111111"
+  client_secret = "floci-az-dev-secret"
+}
+```
+
+Set the certificate path in the same PowerShell session before running
+Terraform:
+
+``` powershell
+$env:SSL_CERT_FILE = "E:\terraform\floci-az.crt"
+```
+
+Then initialise and validate:
+
+``` powershell
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+```
+
+These are local Floci development credentials, not real Azure
+credentials. Confirm the supported resource types in the Floci AZ
+compatibility documentation before adding more Terraform resources.
+
+------------------------------------------------------------------------
 
 # Step 7: Manage Floci Containers
 
 Navigate to the Floci directory:
 
-```powershell
+``` powershell
 cd E:\Floci
 ```
 
 ## Check Running Containers
 
-```powershell
+``` powershell
 docker compose ps
 ```
 
 ## View Logs
 
-```powershell
+``` powershell
 docker compose logs -f
 ```
 
 AWS logs:
 
-```powershell
+``` powershell
 docker compose logs -f floci-aws
 ```
 
 Azure logs:
 
-```powershell
+``` powershell
 docker compose logs -f floci-azure
 ```
 
 ## Stop Containers
 
-```powershell
+``` powershell
 docker compose stop
 ```
 
 ## Start Containers Again
 
-```powershell
+``` powershell
 docker compose start
 ```
 
 ## Stop and Remove Containers
 
-```powershell
+``` powershell
 docker compose down
 ```
 
-**Note:** `docker compose down` removes the containers and network, but your bind-mounted `aws-data` and `azure-data` directories remain on disk.
+**Note:** `docker compose down` removes the containers and network, but
+your bind-mounted `aws-data` and `azure-data` directories remain on
+disk.
 
-To remove the persistent data as well, manually delete those directories only after confirming that you no longer need them.
+To remove the persistent data as well, manually delete those directories
+only after confirming that you no longer need them.
 
----
+------------------------------------------------------------------------
 
 # Step 8: Troubleshooting
 
@@ -566,21 +717,22 @@ To remove the persistent data as well, manually delete those directories only af
 
 Check the process:
 
-```powershell
+``` powershell
 Get-NetTCPConnection -LocalPort 4566 -State Listen
 ```
 
 Check Docker containers:
 
-```powershell
+``` powershell
 docker ps -a
 ```
 
-If the existing `floci-aws` container is already running, do not start another instance.
+If the existing `floci-aws` container is already running, do not start
+another instance.
 
 Use:
 
-```powershell
+``` powershell
 docker compose ps
 ```
 
@@ -588,7 +740,7 @@ docker compose ps
 
 Check:
 
-```powershell
+``` powershell
 docker info
 ```
 
@@ -598,19 +750,19 @@ Start Docker Desktop and wait until Docker Engine is ready.
 
 Check:
 
-```powershell
+``` powershell
 docker logs floci-aws --tail 50
 ```
 
 Check the endpoint:
 
-```powershell
+``` powershell
 Test-NetConnection localhost -Port 4566
 ```
 
 Verify environment variables:
 
-```powershell
+``` powershell
 $env:AWS_ENDPOINT_URL
 $env:AWS_ACCESS_KEY_ID
 $env:AWS_DEFAULT_REGION
@@ -620,65 +772,96 @@ $env:AWS_DEFAULT_REGION
 
 Check:
 
-```powershell
+``` powershell
 docker logs floci-azure --tail 50
 ```
 
 Check port connectivity:
 
-```powershell
+``` powershell
 Test-NetConnection localhost -Port 4577
 ```
 
 Verify the connection string:
 
-```powershell
+``` powershell
 $env:AZURE_STORAGE_CONNECTION_STRING
 ```
 
----
+## Issue 5: Azure HTTPS certificate is not trusted
 
-# Step 9: Next Steps – Cloud Automation Labs
+Download the Floci AZ certificate and import it into the Windows
+current-user root store as described in Step 6.1.
 
-After completing the basic setup, you can use Floci to practise the following:
+For Terraform, make sure the current PowerShell session has the correct
+certificate path:
 
-| AWS | Azure |
-|---|---|
-| S3 | Blob Storage |
-| DynamoDB | Azure Cosmos DB |
-| SQS | Queue Storage |
-| SNS | Event Grid |
-| Lambda | Azure Functions |
-| IAM | Supported identity and authorization emulation |
-| Secrets Manager | Key Vault |
-| CloudFormation | Azure Resource Manager |
+``` powershell
+$env:SSL_CERT_FILE = "E:\terraform\floci-az.crt"
+```
+
+Test the HTTPS endpoint:
+
+``` powershell
+Invoke-RestMethod `
+  "https://localhost:4577/metadata/endpoints?api-version=2022-09-01"
+```
+
+If Terraform reports `x509: certificate signed by unknown authority`,
+verify that the certificate file exists and that `SSL_CERT_FILE` points
+to that exact file.
+
+------------------------------------------------------------------------
+
+# Step 9: Next Steps -- Cloud Automation Labs
+
+After completing the basic setup, you can use Floci to practise the
+following:
+
+  AWS               Azure
+  ----------------- ------------------------------------------------
+  S3                Blob Storage
+  DynamoDB          Azure Cosmos DB
+  SQS               Queue Storage
+  SNS               Event Grid
+  Lambda            Azure Functions
+  IAM               Supported identity and authorization emulation
+  Secrets Manager   Key Vault
+  CloudFormation    Azure Resource Manager
 
 You can also explore:
 
-- Terraform automation.
-- Python automation using boto3.
-- Azure automation using Python SDK.
-- PowerShell automation.
-- GitHub Actions CI/CD pipelines.
-- Multi-cloud infrastructure provisioning.
+-   Terraform automation.
+-   Python automation using boto3.
+-   Azure automation using Python SDK.
+-   PowerShell automation.
+-   GitHub Actions CI/CD pipelines.
+-   Multi-cloud infrastructure provisioning.
 
-**Important:** Floci is a local cloud emulator. Not every AWS or Azure service or feature is necessarily implemented. Check service compatibility before using a particular service in a lab. Emulator testing does not replace testing against real cloud environments.
+**Important:** Floci is a local cloud emulator. Not every AWS or Azure
+service or feature is necessarily implemented. Check service
+compatibility before using a particular service in a lab. Emulator
+testing does not replace testing against real cloud environments.
 
----
+------------------------------------------------------------------------
 
 ## Useful References
 
-- [Floci Official Website](https://floci.io/)
-- [Floci CLI GitHub](https://github.com/floci-io/floci-cli)
-- [Floci AWS GitHub](https://github.com/floci-io/floci)
-- [Floci Azure GitHub](https://github.com/floci-io/floci-az)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [AWS CLI Documentation](https://docs.aws.amazon.com/cli/latest/userguide/)
-- [Azure CLI Documentation](https://learn.microsoft.com/en-us/cli/azure/)
-- [Terraform Documentation](https://developer.hashicorp.com/terraform/docs)
+-   [Floci Official Website](https://floci.io/)
+-   [Floci CLI GitHub](https://github.com/floci-io/floci-cli)
+-   [Floci AWS GitHub](https://github.com/floci-io/floci)
+-   [Floci Azure GitHub](https://github.com/floci-io/floci-az)
+-   [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+-   [AWS CLI
+    Documentation](https://docs.aws.amazon.com/cli/latest/userguide/)
+-   [Azure CLI
+    Documentation](https://learn.microsoft.com/en-us/cli/azure/)
+-   [Terraform
+    Documentation](https://developer.hashicorp.com/terraform/docs)
 
----
+------------------------------------------------------------------------
 
 **Author:** Cloud & DevOps Lab
 
-**Purpose:** Learning and experimenting with AWS and Azure services locally using Docker Desktop, WSL 2 and Floci.
+**Purpose:** Learning and experimenting with AWS and Azure services
+locally using Docker Desktop, WSL 2 and Floci.
